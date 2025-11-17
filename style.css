@@ -1,0 +1,234 @@
+* {
+  margin: 0;
+  padding: 0;
+  font-family: 'Montserrat', sans-serif;
+  user-select: none;
+}
+
+body {
+  background: linear-gradient(to right, #0f172a, #1e293b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+}
+.container {
+  position: relative;
+  width: 500px;
+  height: 500px;
+  left: -50px;
+  background-color: #1e293b;
+  border-radius: 30px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  color: #f1f5f9;
+}
+
+.top-toggle {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  z-index: 10;
+}
+
+.top-toggle button {
+  background: #334155;
+  color: #f1f5f9;
+  border: none;
+  padding: 8px 25px;
+  font-size: 14px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.6s ease;
+}
+
+.top-toggle button:hover {
+  background: #6366f1;
+  color: #fff;
+}
+
+.form-box {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.9s ease-in-out;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+form {
+  width: 80%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+input {
+  background-color: #334155;
+  border: none;
+  color: #f8fafc;
+  margin: 10px;
+  border-radius: 8px;
+  padding: 10px 15px;
+  width: 100%;
+}
+
+/* input::placeholder {
+  color: #94a3b8;
+} */
+
+button {
+  background: #6366f1;
+  border: none;
+  padding: 10px 50px;
+  font-size: 16px;
+  border-radius: 8px;
+  font-weight: bold;
+  color: #fff;
+  margin-top: 10px;
+  cursor: pointer;
+  transition: background 0.6s ease;
+}
+
+button:hover {
+  background: #4f46e5;
+}
+
+.social-icons a {
+  background-color: #1e293b;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 10px;
+  border-radius: 10px;
+  transition: all 0.9s ease;
+}
+.social-icons a:hover {
+  transform: scale(1.2);
+  /* background:#334155 ; */
+}
+.signIn-form {
+  transform: translateY(100%);
+}
+
+.container.active .signUp-form {
+  transform: translateX(-100%);
+}
+
+.container.active .signIn-form {
+  transform: translateY(0);
+}
+@media (max-width: 768px) {
+  .container {
+    width: 90%;
+    height: 480px;
+    border-radius: 20px;
+  }
+  form {
+    width: 90%;
+  }
+  .top-toggle button {
+    padding: 6px 18px;
+    font-size: 13px;
+  }
+  input {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+  button {
+    padding: 8px 40px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 480px) {
+  body {
+    background: linear-gradient(to bottom, #0f172a, #1e293b);   
+    padding: 10px;
+  }
+  .container {
+    width: 100%;
+    height: 470px;
+    border-radius: 15px;
+  }
+  h1 {
+    font-size: 20px;
+  }
+  input {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  button {
+    padding: 8px 35px;
+    font-size: 13px;
+  }
+  .social-icons a {
+    width: 30px;
+    height: 30px;
+    margin: 6px;
+  }
+  .top-toggle {
+    top: 10px;
+    right: 10px;
+  }
+  .top-toggle button {
+    padding: 5px 15px;
+    font-size: 12px;
+  }
+}
+.btn{
+    position: relative;
+    width: 100px;
+    height: 40px;
+    left: 62%;
+    top: 45%;
+    color: white;
+    border-radius: 40px;
+    box-shadow: 2px 3px 7px rgba(80, 80, 220, 0.3),inset 0 0 2px 0 #5e05f8;
+    display:flex;
+    justify-content:center;
+    cursor: pointer;
+    z-index:2;
+    transition: all 10s ease;
+    border: none;
+}
+.btn::before{
+    content:'share';
+    width:100%;
+    border-radius:40px;
+    background: linear-gradient(to right,#5c6bc8,#512da8);
+    height:100%;
+    font-size:1em;
+    border:2px solid #5e05f8;
+    position:absolute;
+    text-align:justify;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    align-self:center;
+    cursor: pointer;
+    z-index:1;
+    transition:all 1s ease;
+}
+.btn:hover{
+    &::before{
+        font-size:2em;
+        transform:translateY(-50%) scale(0.5);
+        align-self:flex-start;
+    }
+}
+.btn .media{
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    align-self:center;
+    border-radius: inherit;
+    color: #5e05f8;
+    position: absolute;
+    transform: bottom 0.5s ease;
+}
