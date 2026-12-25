@@ -2,29 +2,28 @@ import { FACES, OPPOSITE_FACE } from './types.js';
 
 const AMOUNTS = [1, -1, 2];
 
-/**
- * Generates a legal random scramble sequence.
- * Avoids consecutive turns on the same face and redundant opposite-face repeats
- * (such as R L R).
- */
-export function generateScramble(length = 22, rng = Math.random) {
+// Make a random list of legal moves to scramble the cube
+// Skips repeating the same face twice in a row (or patterns like R L R)
+export function generateScramble(length = 22, randomFn = Math.random) {
   const moves = [];
 
-  for (let i = 0; i < length; i += 1) {
-    const prev = moves[i - 1];
-    const prev2 = moves[i - 2];
+  for (let i = 0; i < length; i++) {
+    const last = moves[i - 1];
+    const secondLast = moves[i - 2];
+    const options = [];
 
-    const candidates = FACES.filter((face) => {
-      if (prev && face === prev.face) return false;
-      if (prev && prev2 && face === prev2.face && OPPOSITE_FACE[face] === prev.face) {
-        return false;
+    for (let j = 0; j < FACES.length; j++) {
+      const face = FACES[j];
+      if (last && face === last.face) continue;
+      if (last && secondLast && face === secondLast.face && OPPOSITE_FACE[face] === last.face) {
+        continue;
       }
-      return true;
-    });
+      options.push(face);
+    }
 
-    const face = candidates[Math.floor(rng() * candidates.length)];
-    const amount = AMOUNTS[Math.floor(rng() * AMOUNTS.length)];
-    moves.push({ face, amount });
+    const face = options[Math.floor(randomFn() * options.length)];
+    const amount = AMOUNTS[Math.floor(randomFn() * AMOUNTS.length)];
+    moves.push({ face: face, amount: amount });
   }
 
   return moves;

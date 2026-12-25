@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Cube — Cubeify</title>
+  <meta name="description" content="Play and solve the interactive 3D 3x3 and 2x2 Rubik's Cube." />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+  <link rel="stylesheet" href="shared.css?v=4" />
+  <link rel="stylesheet" href="cube.css?v=1" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+
+<body class="cube-only-body">
+
+  <!-- Smooth page transition overlay -->
+  <div class="page-transition" id="pageTransition" aria-hidden="true"></div>
+
+  <!-- Minimal top dotted grid -->
+  <div class="bg-grid cube-only-grid" aria-hidden="true"></div>
+
+  <!-- Shared Minimal Navigation -->
+  <header class="navbar cube-navbar" id="navbar">
+    <a href="index.html" class="nav-brand" aria-label="Cubeify home">
+      <img src="logo.png" alt="Cubeify — Twist, Solve, Explore" class="brand-logo-img" />
+    </a>
+
+    <nav class="nav-center" aria-label="Primary navigation">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="cube.html" class="nav-link active">3D Cube</a>
+      <a href="about.html" class="nav-link">About</a>
+    </nav>
+
+    <div class="nav-right">
+      <button type="button" class="nav-auth-btn" id="openSignUpBtn">Sign Up</button>
+      <button type="button" class="nav-cta-pill" id="openSignInBtn">
+        <span>Sign In</span>
+      </button>
+      <div class="user-bar" id="userBar" hidden>
+        <span class="user-name" id="userChip">User</span>
+        <button type="button" class="nav-auth-btn" id="signOutBtn">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Full-Viewport Cube-Only Stage -->
+  <main class="cube-only-main">
+    <!-- Minimal floating corner HUD (size switch + move count) -->
+    <div class="cube-corner-hud">
+      <div class="size-switch" role="group" aria-label="Cube size">
+        <button type="button" class="size-btn active" data-size="3" aria-pressed="true">3&times;3</button>
+        <button type="button" class="size-btn" id="size2Btn" data-size="2" aria-pressed="false"
+          title="Sign in to unlock 2x2 cube">
+          <i class="fa fa-lock lock-icon" id="size2Lock" aria-hidden="true"></i>
+          <span>2&times;2</span>
+        </button>
+      </div>
+      <span class="hud-status solved" id="cubeStatus">Solved</span>
+    </div>
+
+    <!-- Unbounded Interactive 3D Canvas -->
+    <div class="fullscreen-stage">
+      <div class="cube-canvas-full" id="cubeMount" aria-label="Interactive 3D Rubik's Cube"></div>
+      <div class="webgl-fallback" id="webglFallback" hidden>
+        <h2>3D view unavailable</h2>
+        <p>Enable WebGL / hardware acceleration or use a recent browser.</p>
+      </div>
+    </div>
+
+    <!-- Compact Floating Controls Dock -->
+    <section class="cube-dock" aria-label="Cube controls">
+      <div class="dock-row">
+        <div class="mode-group" role="group" aria-label="Turn direction">
+          <button type="button" class="mode-btn active" data-turn-mode="1" aria-pressed="true"
+            title="Clockwise 90 degrees">CW</button>
+          <button type="button" class="mode-btn" data-turn-mode="-1" aria-pressed="false"
+            title="Counter-clockwise 90 degrees (Prime)">&prime;</button>
+          <button type="button" class="mode-btn" data-turn-mode="2" aria-pressed="false"
+            title="Double 180 degree turn">2</button>
+        </div>
+
+        <div class="face-group" role="group" aria-label="Face and slice turns">
+          <button type="button" class="face-btn f-u" data-face="U" aria-label="Turn Up face">U</button>
+          <button type="button" class="face-btn f-d" data-face="D" aria-label="Turn Down face">D</button>
+          <button type="button" class="face-btn f-l" data-face="L" aria-label="Turn Left face">L</button>
+          <button type="button" class="face-btn f-r" data-face="R" aria-label="Turn Right face">R</button>
+          <button type="button" class="face-btn f-f" data-face="F" aria-label="Turn Front face">F</button>
+          <button type="button" class="face-btn f-b" data-face="B" aria-label="Turn Back face">B</button>
+          <button type="button" class="face-btn f-slice" data-face="M" aria-label="Turn Middle slice">M</button>
+          <button type="button" class="face-btn f-slice" data-face="E" aria-label="Turn Equatorial slice">E</button>
+          <button type="button" class="face-btn f-slice" data-face="S" aria-label="Turn Standing slice">S</button>
+        </div>
+      </div>
+
+      <div class="dock-row">
+        <button type="button" class="action-btn" id="scrambleBtn">Scramble</button>
+        <button type="button" class="action-btn primary" id="solveBtn" disabled>Solve</button>
+        <button type="button" class="action-btn" id="undoBtn" disabled>Undo</button>
+        <button type="button" class="action-btn" id="resetBtn">Reset</button>
+        <button type="button" class="action-btn" id="resetViewBtn">Reset View</button>
+      </div>
+
+      <div class="notation-bar" id="notationStrip" hidden>
+        <span class="notation-item" id="scrambleLine" hidden>
+          <b>Scramble</b> <code id="scrambleText"></code>
+        </span>
+        <span class="notation-item" id="historyLine" hidden>
+          <b>Moves</b> <code id="historyText"></code>
+        </span>
+      </div>
+
+      <p class="saved-mini" id="savedStrip" hidden>
+        <span id="savedStatsText">0 solves &middot; 0 moves</span>
+      </p>
+    </section>
+  </main>
+
+  <!-- Sign In / Sign Up Modal (Unlocks 2x2 Cube & Saves Progress Locally) -->
+  <div class="auth-modal" id="authModal" aria-hidden="true">
+    <div class="auth-backdrop" id="authBackdrop"></div>
+
+    <div class="modal-shell">
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close login modal">
+        <i class="fa fa-times" aria-hidden="true"></i>
+      </button>
+
+      <div class="container" id="container">
+        <div class="wipe-glow" id="wipeGlow"></div>
+
+        <div class="top-toggle">
+          <div class="toggle-track">
+            <span class="toggle-slider" id="toggleSlider"></span>
+            <button type="button" id="toggleSignUpBtn" class="toggle-tab active">Sign Up</button>
+            <button type="button" id="toggleBtn" class="toggle-tab">Sign In</button>
+          </div>
+        </div>
+
+        <div class="form-box signUp-form">
+          <form id="signUpForm" novalidate>
+            <div class="form-head anim-item" style="--d:1">
+              <h1>Create Account</h1>
+              <p>Unlock 2&times;2 and save progress locally.</p>
+            </div>
+            <div class="input-group anim-item" style="--d:2">
+              <div class="field-wrap">
+                <i class="fa fa-user input-icon" aria-hidden="true"></i>
+                <input type="text" placeholder="Full name" aria-label="Full name" required />
+              </div>
+              <small class="field-error"></small>
+            </div>
+            <div class="input-group anim-item" style="--d:3">
+              <div class="field-wrap">
+                <i class="fa fa-envelope input-icon" aria-hidden="true"></i>
+                <input type="email" placeholder="Email address" aria-label="Email address" required />
+              </div>
+              <small class="field-error"></small>
+            </div>
+            <div class="input-group anim-item" style="--d:4">
+              <div class="field-wrap">
+                <i class="fa fa-lock input-icon" aria-hidden="true"></i>
+                <input type="password" id="signUpPass" placeholder="Create password" aria-label="Create password"
+                  minlength="6" required />
+                <button type="button" class="eye-btn" aria-label="Show password">
+                  <i class="fa fa-eye" aria-hidden="true"></i>
+                </button>
+              </div>
+              <small class="field-error"></small>
+            </div>
+            <div class="strength-box anim-item" style="--d:4">
+              <div class="strength-bars">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+              </div>
+              <span class="strength-text" id="strengthText">6+ chars recommended</span>
+            </div>
+            <button type="submit" class="submit-btn anim-item" style="--d:5">
+              <span class="btn-text">Create Account</span>
+              <i class="fa fa-arrow-right btn-icon" aria-hidden="true"></i>
+              <span class="btn-spinner" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+
+        <div class="form-box signIn-form">
+          <form id="signInForm" novalidate>
+            <div class="form-head anim-item" style="--d:1">
+              <h1>Welcome Back</h1>
+              <p>Sign in with your email and password.</p>
+            </div>
+            <div class="input-group anim-item" style="--d:2">
+              <div class="field-wrap">
+                <i class="fa fa-envelope input-icon" aria-hidden="true"></i>
+                <input type="email" placeholder="Email address" aria-label="Email address" required />
+              </div>
+              <small class="field-error"></small>
+            </div>
+            <div class="input-group anim-item" style="--d:3">
+              <div class="field-wrap">
+                <i class="fa fa-lock input-icon" aria-hidden="true"></i>
+                <input type="password" placeholder="Password" aria-label="Password" required />
+                <button type="button" class="eye-btn" aria-label="Show password">
+                  <i class="fa fa-eye" aria-hidden="true"></i>
+                </button>
+              </div>
+              <small class="field-error"></small>
+            </div>
+            <button type="submit" class="submit-btn anim-item" style="--d:4">
+              <span class="btn-text">Sign In</span>
+              <i class="fa fa-arrow-right btn-icon" aria-hidden="true"></i>
+              <span class="btn-spinner" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+
+        <div class="success-box" id="successBox">
+          <div class="success-check">
+            <svg viewBox="0 0 52 52" aria-hidden="true">
+              <circle cx="26" cy="26" r="24" fill="none" />
+              <path fill="none" d="M15 27 l7 7 l15 -16" />
+            </svg>
+          </div>
+          <h2 id="successTitle">Account Ready</h2>
+          <p id="successText">2&times;2 Cube unlocked.</p>
+          <button type="button" class="submit-btn" id="successBackBtn">
+            <span class="btn-text">Back to cube</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="cube.js?v=1"></script>
+</body>
+
+</html>

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — Cubeify · Toggle Engineering Monograph</title>
+  <meta name="description" content="The editorial story and mathematical engineering behind Toggle's browser-based 3D Rubik's Cube simulator." />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="shared.css?v=4" />
+  <link rel="stylesheet" href="about.css?v=5" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+
+<body class="editorial-body">
+
+  <!-- Smooth page transition overlay -->
+  <div class="page-transition" id="pageTransition" aria-hidden="true"></div>
+
+  <!-- Quiet architectural paper grid (no floating washes/shards on About) -->
+  <div class="bg-grid ed-grid" aria-hidden="true"></div>
+
+  <!-- Shared Navigation (Same brand identity, logo, palette, links) -->
+  <header class="navbar" id="navbar">
+    <a href="index.html" class="nav-brand" aria-label="Cubeify Toggle home">
+      <img src="logo.png" alt="Cubeify — Twist, Solve, Explore" class="brand-logo-img" />
+    </a>
+
+    <nav class="nav-center" aria-label="Primary navigation">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="cube.html" class="nav-link">3D Cube</a>
+      <a href="about.html" class="nav-link active">About</a>
+    </nav>
+
+    <div class="nav-right">
+      <a href="cube.html" class="nav-cta-pill magnetic">
+        <span>Open Cube</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- 01. INTRODUCTION — Full-Width Editorial Masthead -->
+    <section class="ed-intro">
+      <div class="shell">
+        <div class="masthead-meta hero-fade">
+          <span>01 &mdash; Introduction</span>
+          <span>Toggle / Engineering Monograph</span>
+          <span>3&times;3 &amp; 2&times;2 Simulator</span>
+        </div>
+
+        <h1 class="masthead-title">
+          <span class="mask-line"><span class="hero-reveal">A Rubik&rsquo;s Cube.</span></span>
+          <span class="mask-line"><span class="hero-reveal accent-blue">Reimagined From</span></span>
+          <span class="mask-line"><span class="hero-reveal">The Inside Out.</span></span>
+        </h1>
+
+        <div class="masthead-lead hero-fade">
+          <p class="lead-quote">
+            A study in discrete geometry, tactile browser interaction, and keeping complex state simple.
+          </p>
+
+          <div class="lead-essay">
+            <p class="body-copy">
+              Most web demos paint a cube onto a screen and hope the visual angles line up with the math. Toggle takes the opposite route: it starts with a strict, renderer-independent integer model and lets Three.js act purely as the glass window looking in.
+            </p>
+            <dl class="spec-ledger">
+              <div><dt>Pieces</dt><dd>26 (3&times;3) / 8 (2&times;2)</dd></div>
+              <div><dt>Turn Axes</dt><dd>U D L R F B M E S</dd></div>
+              <div><dt>Verification</dt><dd>16 / 16 Automated Tests</dd></div>
+              <div><dt>Build Step</dt><dd>None (Native ES Modules)</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. THE IDEA — Asymmetric Pull-Quote + Offset Reading Column -->
+    <section class="ed-band" id="idea">
+      <div class="shell idea-spread">
+        <span class="giant-num" aria-hidden="true">02</span>
+
+        <div class="idea-pull reveal">
+          <p class="mono-index">02 &mdash; The Idea</p>
+          <blockquote class="pull-quote">
+            It began as a simple toggle page while learning HTML, CSS, and JavaScript&mdash;and grew into a full 3D puzzle engine.
+          </blockquote>
+        </div>
+
+        <div class="idea-essay reveal">
+          <p class="body-copy">
+            The motivation was straightforward: understand how a physical object with 43 quintillion permutations can feel effortless inside a browser tab. Every design decision follows that constraint&mdash;clear geometry, zero external asset bloat, and direct manipulation that feels immediately obvious on both mouse and touch.
+          </p>
+          <p class="body-copy essay-p2">
+            Unlike generic puzzle sites packed with timers, ads, and cluttered menus, Toggle strips the experience down to the mechanism itself: turn a layer, study how the stickers move, and solve it at your own pace.
+          </p>
+
+          <!-- Minimalist Technical Coordinate Axis Diagram -->
+          <figure class="axis-diagram">
+            <svg viewBox="0 0 320 175" fill="none" aria-label="Right-handed cube coordinate system diagram">
+              <!-- Subtle dashed projection box -->
+              <path d="M160 40 L225 74 L225 130 L160 164 L95 130 L95 74 Z" stroke="rgba(16,24,43,0.16)" stroke-dasharray="4 4" stroke-width="1.2" />
+              <path d="M160 40 V102 M160 102 L225 74 M160 102 L95 74 M160 102 V164" stroke="rgba(16,24,43,0.12)" stroke-width="1" />
+              <!-- +Y Up -->
+              <line x1="160" y1="102" x2="160" y2="18" stroke="#1769F5" stroke-width="2" />
+              <polygon points="160,12 155,22 165,22" fill="#1769F5" />
+              <text x="172" y="24" fill="#10182B" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">+Y &middot; U (White)</text>
+              <!-- +X Right -->
+              <line x1="160" y1="102" x2="246" y2="58" stroke="#10182B" stroke-width="2" />
+              <polygon points="252,55 241,56 246,64" fill="#10182B" />
+              <text x="206" y="106" fill="#10182B" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">+X &middot; R (Red)</text>
+              <!-- +Z Front -->
+              <line x1="160" y1="102" x2="76" y2="146" stroke="#10182B" stroke-width="2" />
+              <polygon points="70,149 81,148 76,140" fill="#10182B" />
+              <text x="12" y="128" fill="#10182B" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">+Z &middot; F (Green)</text>
+              <!-- Origin node -->
+              <circle cx="160" cy="102" r="4" fill="#1769F5" />
+            </svg>
+            <figcaption>Fig. 01 &mdash; Right-handed integer coordinate frame shared by the engine and renderer.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. BUILT FROM SCRATCH — Full Architectural Exploded Cube Spread -->
+    <section class="ed-band scratch-band" id="scratch">
+      <div class="shell">
+        <div class="spread-header reveal">
+          <p class="mono-index">03 &mdash; Built From Scratch</p>
+          <h2 class="ed-h2">Anatomy of a<br /><span class="accent-blue">3&times;3&times;3 Mechanism.</span></h2>
+        </div>
+
+        <div class="architect-frame">
+          <span class="callout c-tl"><strong>Core Spider</strong><br />6 orthogonal axes</span>
+          <span class="callout c-tr"><strong>8 Corner Cubies</strong><br />3 stickers each</span>
+          <span class="callout c-bl"><strong>12 Edge Cubies</strong><br />2 stickers each</span>
+          <span class="callout c-br"><strong>6 Fixed Centers</strong><br />Orientation tracked</span>
+
+          <div class="exploded-stage-ed">
+            <div class="cube-visual-canvas" id="aboutExplodedMount" aria-label="Exploded 3D Rubik's Cube anatomy"></div>
+          </div>
+          <p class="frame-caption">Scroll-linked disassembly &mdash; 26 individual cubies radiating along exact integer home vectors.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. THE ENGINEERING — Sticky Left Heading + Scrolling Math Spec -->
+    <section class="ed-band" id="engineering">
+      <div class="shell eng-editorial-grid">
+        <aside class="eng-sticky">
+          <p class="mono-index">04 &mdash; The Engineering</p>
+          <h2 class="ed-h2">
+            Discrete<br />
+            Integer<br />
+            <span class="accent-blue">State Math.</span>
+          </h2>
+          <p class="body-copy eng-aside-note">
+            The 3D scene never decides where a piece is. It only renders the latest snapshot computed by pure JavaScript functions in <code>src/cube/</code>.
+          </p>
+        </aside>
+
+        <div class="eng-articles">
+          <article class="eng-block reveal">
+            <span class="block-kicker">04.1 / Single Source of Truth</span>
+            <h3>Zero Three.js imports inside the model</h3>
+            <p>
+              Every cubie stores a stable ID, integer grid coordinates <code>(x, y, z) &isin; {-1, 0, 1}</code>, an exact integer orientation basis (<code>right</code>, <code>up</code>, <code>front</code>), and its permanent home faces. No rendered pixels or floating-point quaternions are ever read back to infer game state.
+            </p>
+          </article>
+
+          <article class="eng-block reveal">
+            <span class="block-kicker">04.2 / Quarter-Turn Algebra</span>
+            <h3>Exact 90&deg; matrix transforms</h3>
+            <p>
+              Rotating a layer maps every cubie inside that slice through integer quarter-turn rules. Floating-point angles are used solely during the smooth 150&ndash;220ms pivot animation; the instant a turn completes, meshes snap back to the exact integer basis.
+            </p>
+            <div class="formula-sheet" aria-label="Quarter-turn integer transformation examples">
+              <div><span>R (around +X)</span><code>(x, y, z) &rarr; (x, z, -y)</code></div>
+              <div><span>U (around +Y)</span><code>(x, y, z) &rarr; (-z, y, x)</code></div>
+              <div><span>F (around +Z)</span><code>(x, y, z) &rarr; (y, -x, z)</code></div>
+            </div>
+          </article>
+
+          <article class="eng-block reveal">
+            <span class="block-kicker">04.3 / Sticker Attachment</span>
+            <h3>Permanent local face binding</h3>
+            <p>
+              Early prototypes rotated both sticker colors and mesh transforms simultaneously. Binding stickers strictly to each cubie&rsquo;s permanent <code>homePosition</code> faces eliminates double-rotation bugs when switching between 3&times;3 and 2&times;2 cubes or restoring saved history.
+            </p>
+          </article>
+
+          <article class="eng-block reveal">
+            <span class="block-kicker">04.4 / Automated Invariants</span>
+            <h3>16/16 Node tests verify every move</h3>
+            <p>
+              Test suites prove solved initialization, exact 9-cubie (3&times;3) and 4-cubie (2&times;2) layer isolation, inverse pairs (<code>R R'</code>), four-turn cycles (<code>R4</code>), double-turn cancellations, middle slices (<code>M, E, S</code>), and 200-move randomized sequences.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. THE MECHANICS — Asymmetric Live Drafting Rotation Lab -->
+    <section class="ed-band mechanics-band" id="mechanics">
+      <div class="shell mech-lab-grid">
+        <div class="mech-control-col reveal">
+          <p class="mono-index">05 &mdash; The Mechanics</p>
+          <h2 class="ed-h2">
+            Real Engine.<br />
+            <span class="accent-blue">Live 90&deg; Turns.</span>
+          </h2>
+          <p class="body-copy mech-copy">
+            Select any face notation below to trigger a real quarter-turn through the live cube engine. Notice how the pivot isolates only the nine pieces belonging to that plane before snapping cleanly back.
+          </p>
+
+          <div class="mech-notation-list" role="group" aria-label="Trigger live face turn">
+            <button type="button" class="mech-btn active" data-demo-face="R"><strong>R</strong><span>Right (+X)</span></button>
+            <button type="button" class="mech-btn" data-demo-face="L"><strong>L</strong><span>Left (&minus;X)</span></button>
+            <button type="button" class="mech-btn" data-demo-face="U"><strong>U</strong><span>Up (+Y)</span></button>
+            <button type="button" class="mech-btn" data-demo-face="D"><strong>D</strong><span>Down (&minus;Y)</span></button>
+            <button type="button" class="mech-btn" data-demo-face="F"><strong>F</strong><span>Front (+Z)</span></button>
+            <button type="button" class="mech-btn" data-demo-face="B"><strong>B</strong><span>Back (&minus;Z)</span></button>
+          </div>
+          <p class="mech-readout" id="mechanicsReadout">AXIS: +X &middot; TURN: R (90&deg; clockwise)</p>
+        </div>
+
+        <div class="mech-draft-col reveal">
+          <div class="drafting-box">
+            <div class="cube-visual-canvas mech-canvas" id="mechanicsCubeMount" aria-label="Live 3D cube rotating layers 90 degrees"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. THE TECHNOLOGY — Hairline Index Table (Actual Stack Only) -->
+    <section class="ed-band" id="technology">
+      <div class="shell">
+        <div class="spread-header reveal">
+          <p class="mono-index">06 &mdash; The Technology</p>
+          <h2 class="ed-h2">Built with only what<br />the browser needs.</h2>
+        </div>
+
+        <div class="tech-table reveal-group">
+          <div class="tech-row reveal-item">
+            <span class="tech-idx">01</span>
+            <strong class="tech-label">HTML</strong>
+            <p class="tech-role">Semantic structure for the interactive simulator, accessible controls, and editorial monograph.</p>
+          </div>
+          <div class="tech-row reveal-item">
+            <span class="tech-idx">02</span>
+            <strong class="tech-label">CSS</strong>
+            <p class="tech-role">Swiss editorial typography, responsive grids, hardware-friendly transitions, and reduced-motion rules.</p>
+          </div>
+          <div class="tech-row reveal-item">
+            <span class="tech-idx">03</span>
+            <strong class="tech-label">JavaScript</strong>
+            <p class="tech-role">Pure ES-module cube engines (3&times;3 &amp; 2&times;2), scramble/solver logic, pointer capture, and local auth storage.</p>
+          </div>
+          <div class="tech-row reveal-item">
+            <span class="tech-idx">04</span>
+            <strong class="tech-label">Three.js</strong>
+            <p class="tech-role">Lightweight WebGL rendering with rounded-box geometry, flat color accuracy, and smooth OrbitControls.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07. THE DETAILS — Staggered 3-Column Architectural Grid -->
+    <section class="ed-band" id="details">
+      <div class="shell">
+        <p class="mono-index reveal">07 &mdash; The Details</p>
+
+        <div class="details-stagger reveal-group">
+          <article class="detail-pillar reveal-item">
+            <span class="pillar-num">01</span>
+            <h3>Precision</h3>
+            <p>Accurate cube logic and deterministic move tracking keep every outer face and middle slice synchronized across hundreds of turns.</p>
+          </article>
+
+          <article class="detail-pillar offset-1 reveal-item">
+            <span class="pillar-num">02</span>
+            <h3>Movement</h3>
+            <p>Smooth, queued 90-degree layer rotations prevent overlapping animations from ever scrambling internal state.</p>
+          </article>
+
+          <article class="detail-pillar offset-2 reveal-item">
+            <span class="pillar-num">03</span>
+            <h3>Touch</h3>
+            <p>Capture-phase pointer handling separates direct face swipes from camera orbiting cleanly across desktop mice, trackpads, and phones.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08. THE PHILOSOPHY — Monumental Full-Width Blue Statement -->
+    <section class="philosophy-band" id="philosophy">
+      <div class="shell philosophy-inner">
+        <div class="philosophy-copy reveal">
+          <p class="mono-index light">08 &mdash; The Philosophy</p>
+          <h2 class="philosophy-headline">
+            Every Turn<br />
+            Has a Purpose.
+          </h2>
+        </div>
+
+        <svg class="philosophy-cube" id="philosophyCube" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+          <path d="M120 18L212 71V177L120 230L28 177V71L120 18Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.18)" stroke-width="1.8" />
+          <path d="M120 18V124M120 124L212 71M120 124L28 71M120 124V230" stroke="rgba(255,255,255,0.22)" stroke-width="1.8" />
+          <path d="M74 44.5L166 97.5M166 44.5L74 97.5" stroke="rgba(255,255,255,0.15)" stroke-width="1.6" />
+          <path d="M28 106L120 159L212 106M28 142L120 195L212 142" stroke="rgba(255,255,255,0.15)" stroke-width="1.6" />
+          <path d="M59 89V195M89 106V212M151 106V212M181 89V195" stroke="rgba(255,255,255,0.12)" stroke-width="1.6" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- 09. CLOSING — Quiet Typographic Ending -->
+    <section class="ed-closing">
+      <div class="shell closing-inner reveal">
+        <p class="mono-index center">09 &mdash; Closing</p>
+        <h2 class="closing-headline">
+          Now You Know How It Turns.<br />
+          <span class="accent-blue">Time to Make Your Move.</span>
+        </h2>
+        <a href="cube.html" class="btn-primary-pill magnetic">
+          <span>Open the Simulator</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="site-footer">
+    <div class="shell">
+      <div class="footer-inner">
+        <a href="index.html" class="nav-brand">
+          <img src="logo.png" alt="Cubeify — Twist, Solve, Explore" class="footer-logo-img" />
+        </a>
+
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="index.html">Home</a>
+          <a href="cube.html">3D Cube</a>
+          <a href="about.html" class="active">About</a>
+        </nav>
+
+        <div class="footer-meta">
+          <span class="footer-triad">Play &middot; Explore &middot; Solve</span>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Cubeify &middot; Toggle. All rights reserved.</span>
+        <span>Engineering monograph &mdash; built from scratch.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="vendor/lenis.min.js"></script>
+  <script type="module" src="about.js?v=6"></script>
+</body>
+
+</html>

@@ -1,16 +1,16 @@
 import { FACE_COLOR_NAMES } from './types.js';
 
-/**
- * Creates a solved 3x3x3 cube containing exactly 26 visible cubies
- * (all integer positions in {-1, 0, 1}^3 except the hidden core [0, 0, 0]).
- */
+// Build a brand new solved 3x3 cube (26 outer pieces, skip the hidden center)
 export function createSolvedCube() {
   const cubies = [];
 
-  for (let x = -1; x <= 1; x += 1) {
-    for (let y = -1; y <= 1; y += 1) {
-      for (let z = -1; z <= 1; z += 1) {
-        if (x === 0 && y === 0 && z === 0) continue;
+  for (let x = -1; x <= 1; x++) {
+    for (let y = -1; y <= 1; y++) {
+      for (let z = -1; z <= 1; z++) {
+        // Skip the hidden middle core at (0, 0, 0)
+        if (x === 0 && y === 0 && z === 0) {
+          continue;
+        }
 
         const stickers = {
           R: x === 1 ? FACE_COLOR_NAMES.R : null,
@@ -21,11 +21,8 @@ export function createSolvedCube() {
           B: z === -1 ? FACE_COLOR_NAMES.B : null,
         };
 
-        // Stable identity derived from solved home position
-        const id = `c_${x}_${y}_${z}`;
-
         cubies.push({
-          id,
+          id: 'c_' + x + '_' + y + '_' + z,
           position: [x, y, z],
           homePosition: [x, y, z],
           basis: [
@@ -33,11 +30,11 @@ export function createSolvedCube() {
             [0, 1, 0],
             [0, 0, 1],
           ],
-          stickers,
+          stickers: stickers,
         });
       }
     }
   }
 
-  return { cubies };
+  return { cubies: cubies };
 }

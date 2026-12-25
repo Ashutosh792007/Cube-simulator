@@ -1,52 +1,55 @@
 import { invertSequence } from './notation.js';
 import { OPPOSITE_FACE } from './types.js';
 
-/**
- * Simplifies a sequence of moves by merging consecutive turns on the same face
- * and removing moves that cancel out (e.g., R R' -> empty, R R -> R2, R R2 -> R').
- */
+// Turn amount into quarter turns (1, 2, or 3) so they are easy to add
+function toTurns(amount) {
+  if (amount === 1) return 1;
+  if (amount === 2) return 2;
+  return 3;
+}
+
+// Convert quarter turns (1, 2, or 3) back to move amount (1, 2, or -1)
+function fromTurns(turns) {
+  if (turns === 3) return -1;
+  return turns;
+}
+
+// Combine moves that cancel out (like R then R', or R then R -> R2)
 export function simplifyMoves(moves) {
-  const stack = [];
+  const clean = [];
 
-  for (const move of moves) {
-    const q = move.amount === 1 ? 1 : move.amount === 2 ? 2 : 3;
-    const top = stack[stack.length - 1];
+  for (let i = 0; i < moves.length; i++) {
+    const move = moves[i];
+    const turns = toTurns(move.amount);
+    const last = clean[clean.length - 1];
+    const prev = clean[clean.length - 2];
 
-    if (top && top.face === move.face) {
-      const topQ = top.amount === 1 ? 1 : top.amount === 2 ? 2 : 3;
-      const sum = (topQ + q) % 4;
-      stack.pop();
-      if (sum !== 0) {
-        stack.push({ face: move.face, amount: sum === 3 ? -1 : sum });
+    if (last && last.face === move.face) {
+      // Same face right next to each other: combine them
+      const total = (toTurns(last.amount) + turns) % 4;
+      clean.pop();
+      if (total !== 0) {
+        clean.push({ face: move.face, amount: fromTurns(total) });
       }
-    } else if (
-      stack.length >= 2 &&
-      stack[stack.length - 2].face === move.face &&
-      OPPOSITE_FACE[move.face] === top.face
-    ) {
-      // Commuting opposite faces (e.g., R L R' -> L)
-      const prev2 = stack[stack.length - 2];
-      const p2Q = prev2.amount === 1 ? 1 : prev2.amount === 2 ? 2 : 3;
-      const sum = (p2Q + q) % 4;
-      const middle = stack.pop();
-      stack.pop();
-      if (sum !== 0) {
-        stack.push({ face: move.face, amount: sum === 3 ? -1 : sum });
+    } else if (prev && prev.face === move.face && OPPOSITE_FACE[move.face] === last.face) {
+      // Opposite face in between (like R L R'): combine the two R moves
+      const total = (toTurns(prev.amount) + turns) % 4;
+      const middle = clean.pop();
+      clean.pop();
+      if (total !== 0) {
+        clean.push({ face: move.face, amount: fromTurns(total) });
       }
-      stack.push(middle);
+      clean.push(middle);
     } else {
-      stack.push({ face: move.face, amount: move.amount });
+      clean.push({ face: move.face, amount: move.amount });
     }
   }
 
-  return stack;
+  return clean;
 }
 
-/**
- * Produces an exact, guaranteed legal move sequence that returns the cube to
- * the solved state from its committed move history (with redundant turns simplified).
- */
+// Solve the cube by reversing and simplifying the move history
 export function solveFromHistory(history) {
-  const simplified = simplifyMoves(history);
-  return invertSequence(simplified);
+  const shortMoves = simplifyMoves(history);
+  return invertSequence(shortMoves);
 }

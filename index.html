@@ -1,14 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Toggle. — 3D Cube</title>
+  <title>Cubeify · Toggle — Interactive 3D Rubik's Cube</title>
+  <meta name="description" content="Explore, solve, and play with a precision-engineered 3D Rubik's Cube right in your browser. Twist, solve, and explore." />
+  <link rel="icon" type="image/png" href="logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="shared.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=9" />
   <script type="importmap">
     {
       "imports": {
@@ -17,116 +23,417 @@
     }
   </script>
 </head>
+
 <body>
 
-  <!-- Restored hi toggle. curved intro curtain -->
-  <div class="intro-curtain" id="introCurtain">
-    <div class="curtain-text">hi toggle.</div>
-  </div>
+  <!-- Smooth page transition overlay -->
+  <div class="page-transition" id="pageTransition" aria-hidden="true"></div>
 
-  <!-- Soft light background -->
-  <div class="bg-orb orb-1" aria-hidden="true"></div>
-  <div class="bg-orb orb-2" aria-hidden="true"></div>
+  <!-- Clean dotted background -->
   <div class="bg-grid" aria-hidden="true"></div>
 
-  <!-- Sticky Top Navbar -->
+  <!-- Shared Navigation -->
   <header class="navbar" id="navbar">
-    <a href="#top" class="nav-brand">
-      <span class="mini-cube-wrap" aria-hidden="true">
-        <span class="mini-cube">
-          <span class="mface mf-front"></span>
-          <span class="mface mf-back"></span>
-          <span class="mface mf-right"></span>
-          <span class="mface mf-left"></span>
-          <span class="mface mf-top"></span>
-          <span class="mface mf-bottom"></span>
-        </span>
-      </span>
-      <span class="brand-name">Toggle<span class="accent">.</span></span>
+    <a href="#top" class="nav-brand" aria-label="Cubeify Toggle home">
+      <img src="logo.png" alt="Cubeify — Twist, Solve, Explore" class="brand-logo-img" />
     </a>
 
-    <div class="nav-actions">
-      <button type="button" class="nav-btn ghost" id="openSignInBtn">Sign In</button>
-      <button type="button" class="nav-btn solid" id="openSignUpBtn">Sign Up</button>
+    <nav class="nav-center" aria-label="Primary navigation">
+      <a href="index.html" class="nav-link active">Home</a>
+      <a href="cube.html" class="nav-link">3D Cube</a>
+      <a href="about.html" class="nav-link">About</a>
+    </nav>
+
+    <div class="nav-right">
+      <button type="button" class="nav-auth-btn" id="openSignUpBtn">Sign Up</button>
+      <button type="button" class="nav-cta-pill magnetic" id="openSignInBtn">
+        <span>Sign In</span>
+      </button>
+      <div class="user-bar" id="userBar" hidden>
+        <span class="user-name" id="userChip">User</span>
+        <button type="button" class="nav-auth-btn" id="signOutBtn">Sign Out</button>
+      </div>
     </div>
   </header>
 
-  <!-- Main Focused 3D Cube App -->
-  <main class="cube-app" id="top">
-    <div class="cube-header">
-      <h1>3D Cube</h1>
-      <span class="status-pill solved" id="cubeStatus">Solved</span>
-    </div>
+  <main id="top">
 
-    <div class="cube-stage-wrap">
-      <div class="cube-canvas-host" id="cubeMount" aria-label="Interactive 3D Rubik's Cube"></div>
-      <div class="webgl-fallback" id="webglFallback" hidden>
-        <h2>3D view unavailable</h2>
-        <p>Your browser could not start WebGL. Try enabling hardware acceleration or using a recent version of Chrome, Firefox, Edge, or Safari.</p>
-      </div>
-    </div>
-
-    <!-- Compact Cube Controls -->
-    <section class="controls-dock" aria-label="Cube controls">
-      <div class="controls-row">
-        <div class="mode-group" role="group" aria-label="Turn direction">
-          <button type="button" class="mode-btn active" data-turn-mode="1" aria-pressed="true" title="Clockwise 90 degrees">CW</button>
-          <button type="button" class="mode-btn" data-turn-mode="-1" aria-pressed="false" title="Counter-clockwise 90 degrees (Prime)">&prime;</button>
-          <button type="button" class="mode-btn" data-turn-mode="2" aria-pressed="false" title="Double 180 degree turn">2</button>
+    <!-- 1. PRODUCT HERO -->
+    <section class="product-hero">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <h1 class="product-h1">
+            <span class="mask-line"><span class="hero-reveal">A Little Twist.</span></span>
+            <span class="mask-line"><span class="hero-reveal accent-blue">A Whole New</span></span>
+            <span class="mask-line"><span class="hero-reveal">Dimension.</span></span>
+          </h1>
+          <p class="body-copy hero-fade hero-sub">
+            Explore, solve, and play with a 3D Rubik&rsquo;s Cube right in your browser.
+          </p>
+          <div class="hero-actions hero-fade">
+            <a href="cube.html" class="btn-primary-pill magnetic">
+              <span>Open the Cube</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+            <button type="button" class="btn-secondary-pill" id="watchDemoBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="8 5 19 12 8 19 8 5" />
+              </svg>
+              <span>Watch Demo</span>
+            </button>
+          </div>
         </div>
 
-        <div class="face-group" role="group" aria-label="Face and slice turns">
-          <button type="button" class="face-btn f-u" data-face="U" aria-label="Turn Up face">U</button>
-          <button type="button" class="face-btn f-d" data-face="D" aria-label="Turn Down face">D</button>
-          <button type="button" class="face-btn f-l" data-face="L" aria-label="Turn Left face">L</button>
-          <button type="button" class="face-btn f-r" data-face="R" aria-label="Turn Right face">R</button>
-          <button type="button" class="face-btn f-f" data-face="F" aria-label="Turn Front face">F</button>
-          <button type="button" class="face-btn f-b" data-face="B" aria-label="Turn Back face">B</button>
-          <button type="button" class="face-btn f-slice" data-face="M" aria-label="Turn Middle slice">M</button>
-          <button type="button" class="face-btn f-slice" data-face="E" aria-label="Turn Equatorial slice">E</button>
-          <button type="button" class="face-btn f-slice" data-face="S" aria-label="Turn Standing slice">S</button>
-        </div>
-      </div>
-
-      <div class="actions-row">
-        <button type="button" class="action-btn" id="scrambleBtn">Scramble</button>
-        <button type="button" class="action-btn primary" id="solveBtn" disabled>Solve</button>
-        <button type="button" class="action-btn" id="undoBtn" disabled>Undo</button>
-        <button type="button" class="action-btn" id="resetBtn">Reset</button>
-        <button type="button" class="action-btn" id="resetViewBtn">Reset View</button>
-      </div>
-
-      <p class="controls-hint">
-        Drag any sticker (outer or middle) to turn &bull; Drag background to orbit &bull; Keys: <code>U D L R F B M E S</code> (<code>Shift</code> = counter-clockwise)
-      </p>
-
-      <div class="notation-strip" id="notationStrip" hidden>
-        <div class="notation-line" id="scrambleLine" hidden>
-          <span>Scramble:</span>
-          <code id="scrambleText"></code>
-        </div>
-        <div class="notation-line" id="historyLine" hidden>
-          <span>Moves:</span>
-          <code id="historyText"></code>
+        <div class="hero-stage hero-fade">
+          <div class="cube-visual hero-cube-wrap">
+            <div class="cube-visual-canvas" id="heroCubeMount" aria-hidden="true"></div>
+            <span class="cube-shadow" aria-hidden="true"></span>
+          </div>
         </div>
       </div>
     </section>
+
+    <!-- 2. INTERACTIVE PLAYGROUND -->
+    <section class="playground-section" id="cube-app">
+      <div class="shell">
+        <div class="playground-card reveal">
+          <!-- Left: Live Interactive 3D Cube -->
+          <div class="pg-cube-col" data-lenis-prevent>
+            <div class="pg-size-bar">
+              <div class="size-switch" role="group" aria-label="Cube size">
+                <button type="button" class="size-btn active" data-size="3" aria-pressed="true">3&times;3</button>
+                <button type="button" class="size-btn" id="size2Btn" data-size="2" aria-pressed="false"
+                  title="Sign in to unlock 2x2 cube">
+                  <i class="fa fa-lock lock-icon" id="size2Lock" aria-hidden="true"></i>
+                  <span>2&times;2</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="cube-canvas-host" id="cubeMount" aria-label="Interactive 3D Rubik's Cube"></div>
+
+            <div class="webgl-fallback" id="webglFallback" hidden>
+              <h3>3D view unavailable</h3>
+              <p>Your browser could not start WebGL. Try enabling hardware acceleration or using a recent browser.</p>
+            </div>
+
+            <p class="pg-drag-hint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="7" y="3" width="10" height="15" rx="5" />
+                <line x1="12" y1="7" x2="12" y2="10" />
+                <path d="M5 20l-2-2 2-2M19 20l2-2-2-2" />
+              </svg>
+              <span>Drag any sticker to turn &middot; Drag outside to orbit</span>
+            </p>
+          </div>
+
+          <!-- Right: Controls & Move Console -->
+          <div class="pg-controls-col">
+            <div class="pg-head-row">
+              <h2 class="pg-title" id="cubeTitle">Your Move.</h2>
+              <span class="pg-status solved" id="cubeStatus">Solved</span>
+              <a href="cube.html" class="btn-text-link" style="font-size:12px; padding:4px 2px; margin-left:auto;">Full screen &rarr;</a>
+            </div>
+            <p class="pg-desc">
+              Rotate, turn, and explore the cube with smooth animations and exact layer precision. Use buttons, direct dragging, or keyboard keys.
+            </p>
+
+            <div class="controls-dock" aria-label="Cube controls">
+              <div class="controls-row">
+                <div class="mode-group" role="group" aria-label="Turn direction">
+                  <button type="button" class="mode-btn active" data-turn-mode="1" aria-pressed="true"
+                    title="Clockwise 90 degrees">CW</button>
+                  <button type="button" class="mode-btn" data-turn-mode="-1" aria-pressed="false"
+                    title="Counter-clockwise 90 degrees (Prime)">&prime;</button>
+                  <button type="button" class="mode-btn" data-turn-mode="2" aria-pressed="false"
+                    title="Double 180 degree turn">2</button>
+                </div>
+
+                <div class="face-group" role="group" aria-label="Face and slice turns">
+                  <button type="button" class="face-btn f-u" data-face="U" aria-label="Turn Up face">U</button>
+                  <button type="button" class="face-btn f-d" data-face="D" aria-label="Turn Down face">D</button>
+                  <button type="button" class="face-btn f-l" data-face="L" aria-label="Turn Left face">L</button>
+                  <button type="button" class="face-btn f-r" data-face="R" aria-label="Turn Right face">R</button>
+                  <button type="button" class="face-btn f-f" data-face="F" aria-label="Turn Front face">F</button>
+                  <button type="button" class="face-btn f-b" data-face="B" aria-label="Turn Back face">B</button>
+                  <button type="button" class="face-btn f-slice" data-face="M" aria-label="Turn Middle slice">M</button>
+                  <button type="button" class="face-btn f-slice" data-face="E" aria-label="Turn Equatorial slice">E</button>
+                  <button type="button" class="face-btn f-slice" data-face="S" aria-label="Turn Standing slice">S</button>
+                </div>
+              </div>
+
+              <div class="actions-row">
+                <button type="button" class="action-btn" id="scrambleBtn">Scramble</button>
+                <button type="button" class="action-btn primary" id="solveBtn" disabled>Solve</button>
+                <button type="button" class="action-btn" id="undoBtn" disabled>Undo</button>
+                <button type="button" class="action-btn" id="resetBtn">Reset</button>
+                <button type="button" class="action-btn" id="resetViewBtn">Reset View</button>
+              </div>
+
+              <p class="controls-keys">
+                Keys: U D L R F B M E S &middot; Hold Shift to reverse &middot; Press 2 for double turn
+              </p>
+
+              <p class="saved-note" id="savedStrip" hidden>
+                <span id="savedStatsText">0 solves &middot; 0 moves</span> &middot; saved in this browser
+              </p>
+
+              <div class="notation-strip" id="notationStrip" hidden>
+                <div class="notation-line" id="scrambleLine" hidden>
+                  <span class="notation-key">Scramble</span>
+                  <code id="scrambleText"></code>
+                </div>
+                <div class="notation-line" id="historyLine" hidden>
+                  <span class="notation-key">Moves</span>
+                  <code id="historyText"></code>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. HOW IT WORKS (Horizontal Split matching screenshot) -->
+    <section class="how-section" id="how-it-works">
+      <div class="shell how-grid">
+        <div class="how-intro reveal">
+          <h2 class="product-h2">
+            Simple Controls.<br />
+            Endless Possibilities.
+          </h2>
+          <p class="body-copy">
+            Whether you&rsquo;re a beginner or a speedcuber, Toggle makes it easy to play, learn, and improve.
+          </p>
+        </div>
+
+        <div class="how-steps reveal-group">
+          <div class="how-step reveal-item">
+            <span class="how-step-num">01. Rotate</span>
+            <div class="how-art" aria-hidden="true">
+              <svg viewBox="0 0 140 120" fill="none">
+                <ellipse cx="70" cy="64" rx="54" ry="20" stroke="#1769F5" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.6" />
+                <ellipse cx="70" cy="64" rx="46" ry="34" stroke="#1769F5" stroke-width="1.5" opacity="0.35" transform="rotate(-18 70 64)" />
+                <g transform="translate(70,58)">
+                  <polygon points="0,-30 28,-14 0,2 -28,-14" fill="#FFE000" stroke="#0B0B0D" stroke-width="2.2" stroke-linejoin="round" />
+                  <polygon points="-28,-14 0,2 0,34 -28,18" fill="#0058F0" stroke="#0B0B0D" stroke-width="2.2" stroke-linejoin="round" />
+                  <polygon points="0,2 28,-14 28,18 0,34" fill="#E51A2E" stroke="#0B0B0D" stroke-width="2.2" stroke-linejoin="round" />
+                  <path d="M-9,-25 L19,-9 M9,-25 L-19,-9" stroke="#0B0B0D" stroke-width="1.6" />
+                  <path d="M-19,-9 V23 M-9.5,-3.5 V28.5 M-28,-3.3 L0,12.7 M-28,7.3 L0,23.3" stroke="#0B0B0D" stroke-width="1.4" />
+                  <path d="M9.5,-3.5 V28.5 M19,-9 V23 M28,-3.3 L0,12.7 M28,7.3 L0,23.3" stroke="#0B0B0D" stroke-width="1.4" />
+                </g>
+                <path d="M22 86 C36 98, 92 104, 118 82" stroke="#1769F5" stroke-width="2" stroke-linecap="round" />
+                <path d="M111 81 L120 81 L117 90" stroke="#1769F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <p class="how-step-desc">Drag to rotate<br />the camera.</p>
+          </div>
+
+          <span class="how-arrow" aria-hidden="true">&rarr;</span>
+
+          <div class="how-step reveal-item">
+            <span class="how-step-num">02. Turn</span>
+            <div class="how-art" aria-hidden="true">
+              <svg viewBox="0 0 140 120" fill="none">
+                <g transform="translate(66,58)">
+                  <polygon points="0,-30 28,-14 0,2 -28,-14" fill="#FFE000" stroke="#0B0B0D" stroke-width="2.2" stroke-linejoin="round" />
+                  <polygon points="-28,-14 0,2 0,34 -28,18" fill="#0058F0" stroke="#0B0B0D" stroke-width="2.2" stroke-linejoin="round" />
+                  <g transform="translate(5,-3)">
+                    <polygon points="0,2 28,-14 28,18 0,34" fill="#E51A2E" stroke="#0B0B0D" stroke-width="2.2" stroke-linejoin="round" />
+                    <path d="M9.5,-3.5 V28.5 M19,-9 V23 M28,-3.3 L0,12.7 M28,7.3 L0,23.3" stroke="#0B0B0D" stroke-width="1.4" />
+                  </g>
+                  <path d="M-9,-25 L19,-9 M9,-25 L-19,-9" stroke="#0B0B0D" stroke-width="1.6" />
+                  <path d="M-19,-9 V23 M-9.5,-3.5 V28.5 M-28,-3.3 L0,12.7 M-28,7.3 L0,23.3" stroke="#0B0B0D" stroke-width="1.4" />
+                </g>
+                <path d="M108 32 V72" stroke="#1769F5" stroke-width="4" stroke-linecap="round" />
+                <path d="M100 63 L108 74 L116 63" stroke="#1769F5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M100 41 L108 30 L116 41" stroke="#1769F5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.55" />
+              </svg>
+            </div>
+            <p class="how-step-desc">Click a face or drag<br />a layer to turn it.</p>
+          </div>
+
+          <span class="how-arrow" aria-hidden="true">&rarr;</span>
+
+          <div class="how-step reveal-item">
+            <span class="how-step-num">03. Explore</span>
+            <div class="how-art" aria-hidden="true">
+              <svg viewBox="0 0 140 120" fill="none">
+                <g transform="translate(70,60)">
+                  <!-- Top scrambled facets -->
+                  <polygon points="0,-32 10,-26 0,-20 -10,-26" fill="#00BA4E" stroke="#0B0B0D" stroke-width="1.6" />
+                  <polygon points="10,-26 20,-20 10,-14 0,-20" fill="#FFE000" stroke="#0B0B0D" stroke-width="1.6" />
+                  <polygon points="20,-20 30,-14 20,-8 10,-14" fill="#E51A2E" stroke="#0B0B0D" stroke-width="1.6" />
+                  <polygon points="-10,-26 0,-20 -10,-14 -20,-20" fill="#0058F0" stroke="#0B0B0D" stroke-width="1.6" />
+                  <polygon points="0,-20 10,-14 0,-8 -10,-14" fill="#FFFFFF" stroke="#0B0B0D" stroke-width="1.6" />
+                  <polygon points="10,-14 20,-8 10,-2 0,-8" fill="#FF5900" stroke="#0B0B0D" stroke-width="1.6" />
+                  <polygon points="-20,-20 -10,-14 -20,-8 -30,-14" fill="#FFE000" stroke="#0B0B0D" stroke-width="1.6" />
+                  <polygon points="-10,-14 0,-8 -10,-2 -20,-8" fill="#00BA4E" stroke="#0B0B0D" stroke-width="1.6" />
+                  <polygon points="0,-8 10,-2 0,4 -10,-2" fill="#0058F0" stroke="#0B0B0D" stroke-width="1.6" />
+                  <!-- Left scrambled facets -->
+                  <polygon points="-30,-14 -20,-8 -20,4 -30,-2" fill="#E51A2E" stroke="#0B0B0D" stroke-width="1.6" />
+                  <polygon points="-20,-8 -10,-2 -10,10 -20,4" fill="#FFFFFF" stroke="#0B0B0D" stroke-width="1.6" />
+                  <polygon points="-10,-2 0,4 0,16 -10,10" fill="#FF5900" stroke="#0B0B0D" stroke-width="1.6" />
+                  <polygon points="-30,-2 -20,4 -20,16 -30,10" fill="#00BA4E" stroke="#0B0B0D" stroke-width="1.6" />
+                  <polygon points="-20,4 -10,10 -10,22 -20,16" fill="#0058F0" stroke="#0B0B0D" stroke-width="1.6" />
+                  <polygon points="-10,10 0,16 0,28 -10,22" fill="#FFE000" stroke="#0B0B0D" stroke-width="1.6" />
+                  <!-- Right scrambled facets -->
+                  <polygon points="0,4 10,-2 10,10 0,16" fill="#FFE000" stroke="#0B0B0D" stroke-width="1.6" />
+                  <polygon points="10,-2 20,-8 20,4 10,10" fill="#00BA4E" stroke="#0B0B0D" stroke-width="1.6" />
+                  <polygon points="20,-8 30,-14 30,-2 20,4" fill="#0058F0" stroke="#0B0B0D" stroke-width="1.6" />
+                  <polygon points="0,16 10,10 10,22 0,28" fill="#E51A2E" stroke="#0B0B0D" stroke-width="1.6" />
+                  <polygon points="10,10 20,4 20,16 10,22" fill="#FFFFFF" stroke="#0B0B0D" stroke-width="1.6" />
+                  <polygon points="20,4 30,-2 30,10 20,16" fill="#FF5900" stroke="#0B0B0D" stroke-width="1.6" />
+                </g>
+              </svg>
+            </div>
+            <p class="how-step-desc">Try a scramble<br />and solve it!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. FEATURES + EXPLODED 3D CUBE (Left Cube, Right 3x2 Card Grid) -->
+    <section class="features-section" id="features">
+      <div class="shell features-split">
+        <div class="exploded-col">
+          <div class="cube-visual exploded-visual">
+            <div class="cube-visual-canvas" id="homeExplodedMount" aria-hidden="true"></div>
+            <span class="cube-shadow" aria-hidden="true"></span>
+          </div>
+          <p class="exploded-hint">Scroll to separate &amp; reassemble all 26 cubies</p>
+        </div>
+
+        <div class="features-col reveal">
+          <h2 class="product-h2">
+            Beautifully Simple.<br />
+            Mathematically Precise.
+          </h2>
+
+          <div class="feat-card-grid reveal-group">
+            <div class="feat-card reveal-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2.5L21 7.7v8.6L12 21.5 3 16.3V7.7L12 2.5z" />
+                <path d="M12 2.5V12m0 0l9-4.3M12 12L3 7.7M12 12v9.5" />
+              </svg>
+              <span>Realistic 3D<br />Rendering</span>
+            </div>
+
+            <div class="feat-card reveal-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" />
+              </svg>
+              <span>Smooth<br />Animations</span>
+            </div>
+
+            <div class="feat-card reveal-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 11V5.5a1.5 1.5 0 1 1 3 0V10" />
+                <path d="M15 9.5a1.5 1.5 0 0 1 3 0V12" />
+                <path d="M18 10.5a1.5 1.5 0 0 1 3 .5v4.5a6 6 0 0 1-6 6h-2a6 6 0 0 1-4.6-2.1L6 16.6a1.7 1.7 0 0 1 2.4-2.3l2.6 2" />
+              </svg>
+              <span>Mouse &amp;<br />Touch Controls</span>
+            </div>
+
+            <div class="feat-card reveal-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="12" rx="2" />
+                <path d="M8 20h8M12 16v4" />
+              </svg>
+              <span>Fully<br />Responsive</span>
+            </div>
+
+            <div class="feat-card reveal-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 14L4 9l5-5" />
+                <path d="M4 9h10.5a5.5 5.5 0 1 1 0 11H11" />
+              </svg>
+              <span>Undo &amp;<br />Reset</span>
+            </div>
+
+            <div class="feat-card reveal-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9H4a2 2 0 0 1 0-4h2M18 9h2a2 2 0 0 0 0-4h-2" />
+                <path d="M6 4h12v5a6 6 0 0 1-12 0V4z" />
+                <path d="M12 15v4M8 20h8" />
+              </svg>
+              <span>Scramble &amp;<br />2&times;2 Unlock</span>
+            </div>
+          </div>
+
+          <a href="about.html" class="btn-text-link eng-story-link">
+            <span>Read the engineering story</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FULL-WIDTH BLUE PRODUCT BANNER CTA -->
+    <section class="banner-cta-section">
+      <div class="shell">
+        <div class="blue-banner reveal">
+          <div class="banner-copy">
+            <h2 class="banner-title">Your Move.</h2>
+            <p class="banner-sub">Dive in and experience the art of turning things around.</p>
+          </div>
+
+          <div class="banner-action">
+            <a href="#cube-app" class="btn-white-pill magnetic">
+              <span>Open the Cube</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+          </div>
+
+          <div class="banner-cube-wrap" aria-hidden="true">
+            <div class="banner-cube-canvas" id="ctaCubeMount"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- Minimal Footer with Upgraded Share Pill -->
-  <footer class="footer">
-    <span class="footer-label">Toggle<span class="accent">.</span> 3&times;3 Cube</span>
-    <div class="btn" id="shareBtn" role="button" tabindex="0" aria-label="Share this page">
-      <div class="media">
-        <a href="#" class="fa fa-instagram" aria-label="Share on Instagram"></a>
-        <a href="#" class="fa fa-twitter" aria-label="Share on Twitter"></a>
-        <a href="#" class="fa fa-facebook" aria-label="Share on Facebook"></a>
-        <a href="#" class="fa fa-youtube" aria-label="Share on YouTube"></a>
+  <!-- Shared Product Footer -->
+  <footer class="site-footer">
+    <div class="shell">
+      <div class="footer-inner">
+        <a href="#top" class="nav-brand">
+          <img src="logo.png" alt="Cubeify — Twist, Solve, Explore" class="footer-logo-img" />
+        </a>
+
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="index.html" class="active">Home</a>
+          <a href="cube.html">3D Cube</a>
+          <a href="about.html">About</a>
+        </nav>
+
+        <div class="footer-meta">
+          <span class="footer-triad">Play &middot; Explore &middot; Solve</span>
+          <div class="btn" id="shareBtn" role="button" tabindex="0" aria-label="Share this page">
+            <div class="media">
+              <a href="#" class="fa fa-instagram" aria-label="Share on Instagram"></a>
+              <a href="#" class="fa fa-twitter" aria-label="Share on Twitter"></a>
+              <a href="#" class="fa fa-facebook" aria-label="Share on Facebook"></a>
+              <a href="#" class="fa fa-youtube" aria-label="Share on YouTube"></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Cubeify &middot; Toggle.</span>
       </div>
     </div>
   </footer>
 
-  <!-- RESTORED LIGHT-MODE SIGN IN / SIGN UP MODAL -->
+  <!-- RESTORED SIGN IN / SIGN UP MODAL (Unlocks 2x2 Cube & Local Save) -->
   <div class="auth-modal" id="authModal" aria-hidden="true">
     <div class="auth-backdrop" id="authBackdrop"></div>
 
@@ -151,21 +458,33 @@
           <form id="signUpForm" novalidate>
             <div class="form-head anim-item" style="--d:1">
               <h1>Create Account</h1>
-              <p>Register with your email or a social profile.</p>
+              <p>Unlock the 2&times;2 cube and save progress locally.</p>
             </div>
 
             <div class="social-icons anim-item" style="--d:2">
               <a href="#" aria-label="Continue with X" class="social-link">
-                <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>X</title><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>
+                <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <title>X</title>
+                  <path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" />
+                </svg>
               </a>
               <a href="#" aria-label="Continue with Instagram" class="social-link">
-                <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Instagram</title><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>
+                <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <title>Instagram</title>
+                  <path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077" />
+                </svg>
               </a>
               <a href="#" aria-label="Continue with Facebook" class="social-link">
-                <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Facebook</title><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>
+                <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <title>Facebook</title>
+                  <path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" />
+                </svg>
               </a>
               <a href="#" aria-label="Continue with YouTube" class="social-link">
-                <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>YouTube</title><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <title>YouTube</title>
+                  <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                </svg>
               </a>
             </div>
 
@@ -190,7 +509,8 @@
             <div class="input-group anim-item" style="--d:6">
               <div class="field-wrap">
                 <i class="fa fa-lock input-icon" aria-hidden="true"></i>
-                <input type="password" id="signUpPass" placeholder="Create password" aria-label="Create password" minlength="6" required />
+                <input type="password" id="signUpPass" placeholder="Create password" aria-label="Create password"
+                  minlength="6" required />
                 <button type="button" class="eye-btn" aria-label="Show password">
                   <i class="fa fa-eye" aria-hidden="true"></i>
                 </button>
@@ -221,21 +541,33 @@
           <form id="signInForm" novalidate>
             <div class="form-head anim-item" style="--d:1">
               <h1>Welcome Back</h1>
-              <p>Sign in with your account email and password.</p>
+              <p>Sign in with your email and password.</p>
             </div>
 
             <div class="social-icons anim-item" style="--d:2">
               <a href="#" aria-label="Sign in with X" class="social-link">
-                <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>X</title><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>
+                <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <title>X</title>
+                  <path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" />
+                </svg>
               </a>
               <a href="#" aria-label="Sign in with Instagram" class="social-link">
-                <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Instagram</title><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>
+                <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <title>Instagram</title>
+                  <path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077" />
+                </svg>
               </a>
               <a href="#" aria-label="Sign in with Facebook" class="social-link">
-                <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Facebook</title><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>
+                <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <title>Facebook</title>
+                  <path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" />
+                </svg>
               </a>
               <a href="#" aria-label="Sign in with YouTube" class="social-link">
-                <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>YouTube</title><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <title>YouTube</title>
+                  <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                </svg>
               </a>
             </div>
 
@@ -285,7 +617,7 @@
             </svg>
           </div>
           <h2 id="successTitle">Account Ready</h2>
-          <p id="successText">Your demo signup succeeded.</p>
+          <p id="successText">Your 2&times;2 cube is unlocked and saved locally.</p>
           <button type="button" class="submit-btn" id="successBackBtn">
             <span class="btn-text">Back to cube</span>
           </button>
@@ -297,6 +629,10 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="script.js?v=2"></script>
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="vendor/lenis.min.js"></script>
+  <script type="module" src="script.js?v=10"></script>
 </body>
+
 </html>

@@ -1,19 +1,9 @@
-/**
- * Renderer-independent constants and coordinate convention for the 3x3x3 cube.
- *
- * Right-handed coordinate system (matches Three.js directly):
- *   +X = Right (R)    -X = Left  (L)
- *   +Y = Up    (U)    -Y = Down  (D)
- *   +Z = Front (F)    -Z = Back  (B)
- *
- * Clockwise (amount = 1) is defined looking directly at the face from outside
- * the cube, which corresponds to a -90 deg right-hand rotation about that
- * face's outward unit normal.
- */
+// All basic settings for the 3x3 cube
+// +X is Right (R), +Y is Up (U), +Z is Front (F)
 
 export const FACES = ['U', 'D', 'L', 'R', 'F', 'B'];
 export const SLICES = ['M', 'E', 'S'];
-export const ALL_TURNS = [...FACES, ...SLICES];
+export const ALL_TURNS = ['U', 'D', 'L', 'R', 'F', 'B', 'M', 'E', 'S'];
 
 export const FACE_NORMALS = {
   R: [1, 0, 0],
@@ -24,13 +14,14 @@ export const FACE_NORMALS = {
   B: [0, 0, -1],
 };
 
+// Sticker colors
 export const FACE_COLORS = {
-  U: '#ffffff', // Crisp White
-  D: '#ffe000', // Bright Yellow
-  F: '#00ba4e', // Vivid Green
-  B: '#0058f0', // Pure Royal Blue
-  R: '#e51a2e', // Punchy Red
-  L: '#ff5900', // Electric Orange
+  U: '#ffffff',
+  D: '#ffe000',
+  F: '#00ba4e',
+  B: '#0058f0',
+  R: '#e51a2e',
+  L: '#ff5900',
 };
 
 export const FACE_COLOR_NAMES = {
@@ -51,13 +42,7 @@ export const OPPOSITE_FACE = {
   B: 'F',
 };
 
-/**
- * Axis metadata for each face turn.
- * `coordIndex`: 0=x, 1=y, 2=z
- * `layerValue`: +1 or -1 for outer layer membership
- * `cwAngleRad`: signed right-hand rotation angle around the positive world axis
- *               for a clockwise (+1) quarter turn when viewed from outside the face.
- */
+// Axis, layer number (-1, 0, or 1), and clockwise 90 deg angle for each turn
 export const FACE_AXES = {
   R: { axis: 'x', coordIndex: 0, layerValue: 1, cwAngleRad: -Math.PI / 2 },
   L: { axis: 'x', coordIndex: 0, layerValue: -1, cwAngleRad: Math.PI / 2 },
@@ -65,22 +50,24 @@ export const FACE_AXES = {
   D: { axis: 'y', coordIndex: 1, layerValue: -1, cwAngleRad: Math.PI / 2 },
   F: { axis: 'z', coordIndex: 2, layerValue: 1, cwAngleRad: -Math.PI / 2 },
   B: { axis: 'z', coordIndex: 2, layerValue: -1, cwAngleRad: Math.PI / 2 },
-  // Standard WCA middle slices:
-  //   M (x=0) follows L (+90° around +X)
-  //   E (y=0) follows D (+90° around +Y)
-  //   S (z=0) follows F (-90° around +Z)
+  // Middle slices
   M: { axis: 'x', coordIndex: 0, layerValue: 0, cwAngleRad: Math.PI / 2 },
   E: { axis: 'y', coordIndex: 1, layerValue: 0, cwAngleRad: Math.PI / 2 },
   S: { axis: 'z', coordIndex: 2, layerValue: 0, cwAngleRad: -Math.PI / 2 },
 };
 
+// Convert a direction like [1, 0, 0] to its face letter like 'R'
 export function normalToFace(vec) {
-  const [x, y, z] = vec;
+  const x = vec[0];
+  const y = vec[1];
+  const z = vec[2];
+
   if (x === 1 && y === 0 && z === 0) return 'R';
   if (x === -1 && y === 0 && z === 0) return 'L';
   if (x === 0 && y === 1 && z === 0) return 'U';
   if (x === 0 && y === -1 && z === 0) return 'D';
   if (x === 0 && y === 0 && z === 1) return 'F';
   if (x === 0 && y === 0 && z === -1) return 'B';
-  throw new Error(`Invalid face normal: [${x}, ${y}, ${z}]`);
+
+  throw new Error('Invalid face normal: ' + x + ', ' + y + ', ' + z);
 }
