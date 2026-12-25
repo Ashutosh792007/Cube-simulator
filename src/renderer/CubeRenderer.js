@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from '../../vendor/RoundedBoxGeometry.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { FACE_AXES, FACE_COLORS, FACES } from '../cube/types.js';
 import { createSolvedCube } from '../cube/createSolvedCube.js';
 import { applyMove, getLayerCubies, isSolved } from '../cube/applyMove.js';
@@ -15,15 +15,12 @@ import { invertMove } from '../cube/notation.js';
 const CAMERA_POS_3 = new THREE.Vector3(4.55, 4.15, 7.5);
 const CAMERA_POS_2 = new THREE.Vector3(3.4, 3.1, 5.6);
 const MIN_DIST = 5.4;
-const MAX_DIST = 15.0;
+const MAX_DIST = 15.5;
 
 function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3);
 }
 
-/**
- * Creates a crisp flat rounded-corner sticker tile matching the reference cube.
- */
 function createRoundedStickerGeometry(size = 0.87, radius = 0.085) {
   const half = size / 2;
   const r = Math.min(radius, half - 0.01);
@@ -44,22 +41,13 @@ function createRoundedStickerGeometry(size = 0.87, radius = 0.085) {
 
 function getStickerPlacement(face) {
   const offset = 0.502;
-  switch (face) {
-    case 'R':
-      return { pos: [offset, 0, 0], rot: [0, Math.PI / 2, 0] };
-    case 'L':
-      return { pos: [-offset, 0, 0], rot: [0, -Math.PI / 2, 0] };
-    case 'U':
-      return { pos: [0, offset, 0], rot: [-Math.PI / 2, 0, 0] };
-    case 'D':
-      return { pos: [0, -offset, 0], rot: [Math.PI / 2, 0, 0] };
-    case 'F':
-      return { pos: [0, 0, offset], rot: [0, 0, 0] };
-    case 'B':
-      return { pos: [0, 0, -offset], rot: [0, Math.PI, 0] };
-    default:
-      throw new Error(`Unknown face: ${face}`);
-  }
+  if (face === 'R') return { pos: [offset, 0, 0], rot: [0, Math.PI / 2, 0] };
+  if (face === 'L') return { pos: [-offset, 0, 0], rot: [0, -Math.PI / 2, 0] };
+  if (face === 'U') return { pos: [0, offset, 0], rot: [-Math.PI / 2, 0, 0] };
+  if (face === 'D') return { pos: [0, -offset, 0], rot: [Math.PI / 2, 0, 0] };
+  if (face === 'F') return { pos: [0, 0, offset], rot: [0, 0, 0] };
+  if (face === 'B') return { pos: [0, 0, -offset], rot: [0, Math.PI, 0] };
+  throw new Error('Unknown face: ' + face);
 }
 
 export class CubeRenderer {
@@ -67,6 +55,7 @@ export class CubeRenderer {
     this.mountEl = mountEl;
     this.callbacks = callbacks;
 
+    this.mode = '3x3';
     this.size = 3;
     this.state = createSolvedCube();
     this.history = [];
@@ -80,8 +69,6 @@ export class CubeRenderer {
     this.disposed = false;
     this.rafId = null;
 
-    // Smooth inertial velocity for 360-degree quaternion trackball orbit
-    // (zero polar clamp — lets users flip seamlessly bottom-to-top & upside-down!)
     this.velH = 0;
     this.velV = 0;
     this.targetDistance = CAMERA_POS_3.length();
@@ -106,7 +93,10 @@ export class CubeRenderer {
 
     this.camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 60);
     this.camUp = new THREE.Vector3(0, 1, 0);
-    this._setCameraView(CAMERA_POS_3, this._computeOrthogonalUp(CAMERA_POS_3, new THREE.Vector3(0, 1, 0)));
+    this._setCameraView(
+      CAMERA_POS_3,
+      this._computeOrthogonalUp(CAMERA_POS_3, new THREE.Vector3(0, 1, 0))
+    );
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -118,8 +108,7 @@ export class CubeRenderer {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.mountEl.appendChild(this.renderer.domElement);
 
-    // Keep cubeGroup at identity so face-picking & layer drags remain 100% exact
-    // from ANY camera angle (including upside-down after a bottom-to-top flip).
+    // Keep cubeGroup unrotated while the camera orbits so layer picking stays exact at any angle
     this.cubeGroup = new THREE.Group();
     this.pivotGroup = new THREE.Group();
     this.scene.add(this.cubeGroup);
@@ -139,10 +128,9 @@ export class CubeRenderer {
   _computeOrthogonalUp(camPos, refUp) {
     const viewDir = camPos.clone().normalize();
     const up = refUp.clone();
-    const proj = viewDir.clone().multiplyScalar(up.dot(viewDir));
-    up.sub(proj);
+    up.sub(viewDir.clone().multiplyScalar(up.dot(viewDir)));
     if (up.lengthSq() < 1e-6) {
-      up.set(0, 0, -1).sub(viewDir.clone().multiplyScalar(new THREE.Vector3(0, 0, -1).dot(viewDir)));
+      up.set(0, 0, -1).sub(viewDir.clone().multiplyScalar(-viewDir.z));
     }
     return up.normalize();
   }
@@ -154,25 +142,19 @@ export class CubeRenderer {
     this.camera.lookAt(0, 0, 0);
   }
 
-  /**
-   * Rotates the camera freely in full 360-degree quaternion space around the cube
-   * with NO polar angle clamp (seamless bottom-to-top & upside-down rotation).
-   */
+  // Quaternion trackball orbit has no polar clamp so users can flip smoothly bottom-to-top
   _applyTrackballDelta(angleH, angleV) {
     if (Math.abs(angleH) < 1e-6 && Math.abs(angleV) < 1e-6) return;
 
     const pos = this.camera.position.clone();
     const up = this.camUp.clone().normalize();
 
-    // Horizontal orbit around camera's local UP axis
     if (Math.abs(angleH) >= 1e-6) {
       const qH = new THREE.Quaternion().setFromAxisAngle(up, angleH);
       pos.applyQuaternion(qH);
       up.applyQuaternion(qH);
     }
 
-    // Vertical orbit around camera's local RIGHT axis (up × pos)
-    // Dragging bottom-to-top (dy < 0) gives angleV > 0, moving camera down so bottom rolls UP!
     if (Math.abs(angleV) >= 1e-6) {
       const right = new THREE.Vector3().crossVectors(up, pos).normalize();
       if (right.lengthSq() > 1e-6) {
@@ -182,31 +164,32 @@ export class CubeRenderer {
       }
     }
 
-    // Re-orthogonalize to eliminate floating-point drift across infinite spins
     pos.setLength(this.currentDistance);
-    const orthoUp = this._computeOrthogonalUp(pos, up);
-    this._setCameraView(pos, orthoUp);
+    this._setCameraView(pos, this._computeOrthogonalUp(pos, up));
   }
 
   _posScale() {
-    return this.size === 2 ? 0.5 : 1;
+    return this.mode === '2x2' ? 0.5 : 1;
   }
 
   _clearCubeMeshes() {
-    if (this.liveDrag?.locked) {
-      for (const m of this.liveDrag.layerMeshes) this.cubeGroup.add(m);
+    if (this.liveDrag && this.liveDrag.locked) {
+      for (let i = 0; i < this.liveDrag.layerMeshes.length; i++) {
+        this.cubeGroup.add(this.liveDrag.layerMeshes[i]);
+      }
     }
     this.liveDrag = null;
     this.orbitDrag = null;
+
     if (this.activeTurn) {
-      for (const m of this.activeTurn.layerMeshes) this.cubeGroup.add(m);
+      for (let i = 0; i < this.activeTurn.layerMeshes.length; i++) {
+        this.cubeGroup.add(this.activeTurn.layerMeshes[i]);
+      }
     }
     this.activeTurn = null;
     this.pivotGroup.rotation.set(0, 0, 0);
 
-    for (const mesh of this.cubieMeshes.values()) {
-      this.cubeGroup.remove(mesh);
-    }
+    this.cubieMeshes.forEach((mesh) => this.cubeGroup.remove(mesh));
     this.cubieMeshes.clear();
     this.pickableMeshes = [];
   }
@@ -218,14 +201,20 @@ export class CubeRenderer {
       this.bodyMat = new THREE.MeshBasicMaterial({ color: 0x0b0b0d });
 
       this.stickerMats = {};
-      for (const face of FACES) {
+      for (let i = 0; i < FACES.length; i++) {
+        const face = FACES[i];
         this.stickerMats[face] = new THREE.MeshBasicMaterial({
           color: new THREE.Color(FACE_COLORS[face]),
         });
       }
     }
 
-    for (const cubie of this.state.cubies) {
+    for (let i = 0; i < this.state.cubies.length; i++) {
+      const cubie = this.state.cubies[i];
+      const hx = cubie.homePosition[0];
+      const hy = cubie.homePosition[1];
+      const hz = cubie.homePosition[2];
+
       const group = new THREE.Group();
       group.userData.cubieId = cubie.id;
 
@@ -234,7 +223,7 @@ export class CubeRenderer {
       group.add(body);
       this.pickableMeshes.push(body);
 
-      const [hx, hy, hz] = cubie.homePosition;
+      // Attach stickers to local home faces so rotating by cubie.basis never double-rotates colors
       const homeFaces = {
         R: hx === 1,
         L: hx === -1,
@@ -244,17 +233,17 @@ export class CubeRenderer {
         B: hz === -1,
       };
 
-      for (const face of FACES) {
-        if (homeFaces[face]) {
-          const placement = getStickerPlacement(face);
-          const sticker = new THREE.Mesh(this.stickerGeo, this.stickerMats[face]);
-          sticker.position.set(...placement.pos);
-          sticker.rotation.set(...placement.rot);
-          sticker.userData.cubieId = cubie.id;
-          sticker.userData.homeFace = face;
-          group.add(sticker);
-          this.pickableMeshes.push(sticker);
-        }
+      for (let j = 0; j < FACES.length; j++) {
+        const face = FACES[j];
+        if (!homeFaces[face]) continue;
+        const placement = getStickerPlacement(face);
+        const sticker = new THREE.Mesh(this.stickerGeo, this.stickerMats[face]);
+        sticker.position.set(placement.pos[0], placement.pos[1], placement.pos[2]);
+        sticker.rotation.set(placement.rot[0], placement.rot[1], placement.rot[2]);
+        sticker.userData.cubieId = cubie.id;
+        sticker.userData.homeFace = face;
+        group.add(sticker);
+        this.pickableMeshes.push(sticker);
       }
 
       this.cubieMeshes.set(cubie.id, group);
@@ -264,21 +253,23 @@ export class CubeRenderer {
     this._syncMeshesToState();
   }
 
-  setSize(nextSize, restoreHistory = []) {
-    const validSize = nextSize === 2 ? 2 : 3;
+  setMode(nextMode, restoreHistory = []) {
+    const validMode = nextMode === '2x2' || nextMode === 2 ? '2x2' : '3x3';
+
     this._clearCubeMeshes();
     this.queue = [];
-    this.size = validSize;
+    this.mode = validMode;
+    this.size = validMode === '2x2' ? 2 : 3;
 
     const validHistory = Array.isArray(restoreHistory) ? [...restoreHistory] : [];
-    if (this.size === 2) {
+    if (this.mode === '2x2') {
       const cleanMoves = validHistory.filter((m) => FACES.includes(m.face));
       this.state = applyMoves2(createSolvedCube2(), cleanMoves);
       this.history = cleanMoves;
     } else {
       let nextState = createSolvedCube();
-      for (const m of validHistory) {
-        nextState = applyMove(nextState, m);
+      for (let i = 0; i < validHistory.length; i++) {
+        nextState = applyMove(nextState, validHistory[i]);
       }
       this.state = nextState;
       this.history = validHistory;
@@ -289,16 +280,24 @@ export class CubeRenderer {
     this._emitChange('restore');
   }
 
+  setSize(nextSize, restoreHistory = []) {
+    this.setMode(nextSize === 2 ? '2x2' : '3x3', restoreHistory);
+  }
+
   _getLayer(face) {
-    return this.size === 2 ? getLayerCubies2(this.state, face) : getLayerCubies(this.state, face);
+    return this.mode === '2x2'
+      ? getLayerCubies2(this.state, face)
+      : getLayerCubies(this.state, face);
   }
 
   _apply(move) {
-    return this.size === 2 ? applyMove2(this.state, move) : applyMove(this.state, move);
+    return this.mode === '2x2'
+      ? applyMove2(this.state, move)
+      : applyMove(this.state, move);
   }
 
   _isSolved() {
-    return this.size === 2 ? isSolved2(this.state) : isSolved(this.state);
+    return this.mode === '2x2' ? isSolved2(this.state) : isSolved(this.state);
   }
 
   _syncMeshesToState() {
@@ -308,13 +307,14 @@ export class CubeRenderer {
     const zVec = new THREE.Vector3();
     const s = this._posScale();
 
-    for (const cubie of this.state.cubies) {
+    for (let i = 0; i < this.state.cubies.length; i++) {
+      const cubie = this.state.cubies[i];
       const mesh = this.cubieMeshes.get(cubie.id);
       if (!mesh) continue;
       mesh.position.set(cubie.position[0] * s, cubie.position[1] * s, cubie.position[2] * s);
-      xVec.set(...cubie.basis[0]);
-      yVec.set(...cubie.basis[1]);
-      zVec.set(...cubie.basis[2]);
+      xVec.set(cubie.basis[0][0], cubie.basis[0][1], cubie.basis[0][2]);
+      yVec.set(cubie.basis[1][0], cubie.basis[1][1], cubie.basis[1][2]);
+      zVec.set(cubie.basis[2][0], cubie.basis[2][1], cubie.basis[2][2]);
       mat.makeBasis(xVec, yVec, zVec);
       mesh.quaternion.setFromRotationMatrix(mat);
     }
@@ -338,9 +338,8 @@ export class CubeRenderer {
       e.preventDefault();
       e.stopPropagation();
       this.cameraResetAnim = null;
-      const zoomFactor = 1 + e.deltaY * 0.0012;
       this.targetDistance = THREE.MathUtils.clamp(
-        this.targetDistance * zoomFactor,
+        this.targetDistance * (1 + e.deltaY * 0.0012),
         MIN_DIST,
         MAX_DIST
       );
@@ -349,15 +348,16 @@ export class CubeRenderer {
     this._onPointerDown = (e) => {
       this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-      // Two-finger touch pinch/orbit
       if (this.activePointers.size === 2) {
-        if (this.liveDrag?.locked) {
-          for (const m of this.liveDrag.layerMeshes) this.cubeGroup.add(m);
+        if (this.liveDrag && this.liveDrag.locked) {
+          for (let i = 0; i < this.liveDrag.layerMeshes.length; i++) {
+            this.cubeGroup.add(this.liveDrag.layerMeshes[i]);
+          }
           this.pivotGroup.rotation.set(0, 0, 0);
         }
         this.liveDrag = null;
         this.orbitDrag = null;
-        const pts = [...this.activePointers.values()];
+        const pts = Array.from(this.activePointers.values());
         this.pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         return;
       }
@@ -376,7 +376,6 @@ export class CubeRenderer {
       const forceOrbit = e.button === 2 || e.shiftKey;
       const hit = forceOrbit ? null : this._pickCube(e);
 
-      // Background drag (or right-click / Shift+drag anywhere) -> Free 360° Trackball Orbit!
       if (!hit || this.activeTurn || this.queue.length > 0) {
         if (!hit || forceOrbit) {
           this.velH = 0;
@@ -390,17 +389,16 @@ export class CubeRenderer {
         return;
       }
 
-      // Direct click/drag on a sticker -> Live layer turn!
       const worldNormal = new THREE.Vector3();
-      worldNormal.copy(hit.face.normal).transformDirection(hit.object.matrixWorld);
-      const snapped = this._snapToAxisNormal(worldNormal);
+      worldNormal.copy(hit.face.normal).transformDirection(hit.object.matrixWorld).normalize();
+      const dragNormal = this._snapToAxisNormal(worldNormal);
 
       this.liveDrag = {
         pointerId: e.pointerId,
         startX: e.clientX,
         startY: e.clientY,
         cubieId: hit.object.userData.cubieId,
-        normal: snapped,
+        normal: dragNormal,
         locked: false,
         face: null,
         spec: null,
@@ -416,9 +414,8 @@ export class CubeRenderer {
         this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       }
 
-      // Handle pinch zoom
       if (this.activePointers.size === 2 && this.pinchDist !== null) {
-        const pts = [...this.activePointers.values()];
+        const pts = Array.from(this.activePointers.values());
         const nextDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         if (nextDist > 10) {
           this.targetDistance = THREE.MathUtils.clamp(
@@ -431,7 +428,6 @@ export class CubeRenderer {
         return;
       }
 
-      // Free 360° Trackball Orbit (works seamlessly bottom-to-top & upside-down!)
       if (this.orbitDrag && e.pointerId === this.orbitDrag.pointerId) {
         e.preventDefault();
         const dx = e.clientX - this.orbitDrag.lastX;
@@ -448,26 +444,27 @@ export class CubeRenderer {
         return;
       }
 
-      // Live speedcube layer drag
       if (!this.liveDrag || e.pointerId !== this.liveDrag.pointerId) return;
       e.preventDefault();
 
       const dx = e.clientX - this.liveDrag.startX;
       const dy = e.clientY - this.liveDrag.startY;
-      const dist = Math.hypot(dx, dy);
-
       if (!this.liveDrag.locked) {
-        if (dist < 9) return;
+        if (Math.hypot(dx, dy) < 9) return;
         const axisPick = this._pickDragAxis(dx, dy, this.liveDrag.cubieId, this.liveDrag.normal);
         if (!axisPick) return;
 
         const layerCubies = this._getLayer(axisPick.face);
-        const layerMeshes = layerCubies
-          .map((c) => this.cubieMeshes.get(c.id))
-          .filter(Boolean);
+        const layerMeshes = [];
+        for (let i = 0; i < layerCubies.length; i++) {
+          const mesh = this.cubieMeshes.get(layerCubies[i].id);
+          if (mesh) layerMeshes.push(mesh);
+        }
 
         this.pivotGroup.rotation.set(0, 0, 0);
-        for (const m of layerMeshes) this.pivotGroup.add(m);
+        for (let i = 0; i < layerMeshes.length; i++) {
+          this.pivotGroup.add(layerMeshes[i]);
+        }
 
         this.liveDrag.locked = true;
         this.liveDrag.face = axisPick.face;
@@ -502,7 +499,6 @@ export class CubeRenderer {
 
       const drag = this.liveDrag;
       this.liveDrag = null;
-
       if (!drag.locked) return;
 
       const angle = drag.currentAngle;
@@ -513,9 +509,7 @@ export class CubeRenderer {
         steps = Math.round(angle / quarter);
         if (steps === 0) steps = angle > 0 ? 1 : -1;
       }
-
       steps = Math.max(-2, Math.min(2, steps));
-      const targetAngle = steps * quarter;
 
       let commitMove = null;
       if (steps !== 0) {
@@ -535,7 +529,7 @@ export class CubeRenderer {
         startTime: performance.now(),
         durationMs: this.reducedMotion ? 0 : 145,
         startAngle: angle,
-        targetAngle,
+        targetAngle: steps * quarter,
       };
     };
 
@@ -570,14 +564,14 @@ export class CubeRenderer {
     const cubie = this.state.cubies.find((c) => c.id === cubieId);
     if (!cubie) return null;
 
-    const normal = new THREE.Vector3(...normalArr);
+    const normal = new THREE.Vector3(normalArr[0], normalArr[1], normalArr[2]);
     const dragScreen = new THREE.Vector2(dx, -dy).normalize();
-
-    const candidates = [
+    const allAxes = [
       new THREE.Vector3(1, 0, 0),
       new THREE.Vector3(0, 1, 0),
       new THREE.Vector3(0, 0, 1),
-    ].filter((axis) => Math.abs(axis.dot(normal)) < 0.1);
+    ];
+    const candidates = allAxes.filter((axis) => Math.abs(axis.dot(normal)) < 0.1);
 
     const rect = this.renderer.domElement.getBoundingClientRect();
     const s = this._posScale();
@@ -588,40 +582,40 @@ export class CubeRenderer {
     );
 
     let best = null;
-    for (const axis of candidates) {
-      const tangent = new THREE.Vector3().crossVectors(axis, normal).normalize();
+    for (let i = 0; i < candidates.length; i++) {
+      const axis = candidates[i];
+      const tangent = new THREE.Vector3().crossVectors(axis, normal);
+      if (tangent.lengthSq() < 1e-4) continue;
+      tangent.normalize();
+
       const p0 = cubiePos.clone().project(this.camera);
       const p1 = cubiePos.clone().add(tangent).project(this.camera);
       const screenDir = new THREE.Vector2(
         (p1.x - p0.x) * rect.width,
         (p1.y - p0.y) * rect.height
       );
-
       if (screenDir.lengthSq() < 1e-4) continue;
       screenDir.normalize();
 
       const score = Math.abs(dragScreen.dot(screenDir));
       if (!best || score > best.score) {
-        best = { axis, screenDir, score };
+        best = { axis: axis, screenDir: screenDir, score: score };
       }
     }
 
-    if (!best || best.score < 0.4) return null;
+    if (!best || best.score < 0.38) return null;
 
     const coordIndex = best.axis.x !== 0 ? 0 : best.axis.y !== 0 ? 1 : 2;
     const layer = cubie.position[coordIndex];
-
-    const face =
-      coordIndex === 0
-        ? layer === 1 ? 'R' : layer === -1 ? 'L' : 'M'
-        : coordIndex === 1
-          ? layer === 1 ? 'U' : layer === -1 ? 'D' : 'E'
-          : layer === 1 ? 'F' : layer === -1 ? 'B' : 'S';
+    let face = 'R';
+    if (coordIndex === 0) face = layer === 1 ? 'R' : layer === -1 ? 'L' : 'M';
+    else if (coordIndex === 1) face = layer === 1 ? 'U' : layer === -1 ? 'D' : 'E';
+    else face = layer === 1 ? 'F' : layer === -1 ? 'B' : 'S';
 
     const spec = FACE_AXES[face];
     return {
-      face,
-      spec,
+      face: face,
+      spec: spec,
       screenDir: best.screenDir,
       cwSign: spec.cwAngleRad >= 0 ? 1 : -1,
     };
@@ -630,7 +624,7 @@ export class CubeRenderer {
   enqueueMove(move, options = {}) {
     if (this.disposed) return;
     this.queue.push({
-      move,
+      move: move,
       recordHistory: options.recordHistory !== false,
       durationMs: options.durationMs ?? (move.amount === 2 ? 260 : 185),
     });
@@ -639,9 +633,10 @@ export class CubeRenderer {
 
   enqueueSequence(moves, options = {}) {
     if (this.disposed) return;
-    for (const move of moves) {
+    for (let i = 0; i < moves.length; i++) {
+      const move = moves[i];
       this.queue.push({
-        move,
+        move: move,
         recordHistory: options.recordHistory !== false,
         durationMs: options.durationMs ?? (move.amount === 2 ? 185 : 130),
       });
@@ -659,20 +654,24 @@ export class CubeRenderer {
   }
 
   reset() {
-    if (this.liveDrag?.locked) {
-      for (const m of this.liveDrag.layerMeshes) this.cubeGroup.add(m);
+    if (this.liveDrag && this.liveDrag.locked) {
+      for (let i = 0; i < this.liveDrag.layerMeshes.length; i++) {
+        this.cubeGroup.add(this.liveDrag.layerMeshes[i]);
+      }
     }
     this.liveDrag = null;
     this.orbitDrag = null;
 
     if (this.activeTurn) {
-      for (const mesh of this.activeTurn.layerMeshes) this.cubeGroup.add(mesh);
+      for (let i = 0; i < this.activeTurn.layerMeshes.length; i++) {
+        this.cubeGroup.add(this.activeTurn.layerMeshes[i]);
+      }
       this.activeTurn = null;
     }
     this.pivotGroup.rotation.set(0, 0, 0);
     this.queue = [];
     this.history = [];
-    this.state = this.size === 2 ? createSolvedCube2() : createSolvedCube();
+    this.state = this.mode === '2x2' ? createSolvedCube2() : createSolvedCube();
     this._syncMeshesToState();
     this._emitChange('reset');
   }
@@ -680,8 +679,11 @@ export class CubeRenderer {
   resetView() {
     const startPos = this.camera.position.clone();
     const startUp = this.camUp.clone();
-    const targetPos = (this.size === 2 ? CAMERA_POS_2 : CAMERA_POS_3).clone();
-    if (this.camera.aspect < 0.85) targetPos.setLength(this.size === 2 ? 9.0 : 12.0);
+    const base = this.mode === '2x2' ? CAMERA_POS_2 : CAMERA_POS_3;
+    const targetPos = base.clone();
+    if (this.camera.aspect < 0.85) {
+      targetPos.setLength(this.mode === '2x2' ? 9.0 : 12.0);
+    }
     const targetUp = this._computeOrthogonalUp(targetPos, new THREE.Vector3(0, 1, 0));
 
     this.velH = 0;
@@ -697,44 +699,44 @@ export class CubeRenderer {
     this.cameraResetAnim = {
       startTime: performance.now(),
       duration: 460,
-      startPos,
-      startUp,
-      targetPos,
-      targetUp,
+      startPos: startPos,
+      startUp: startUp,
+      targetPos: targetPos,
+      targetUp: targetUp,
     };
   }
 
   isBusy() {
-    return Boolean(this.activeTurn) || Boolean(this.liveDrag?.locked) || this.queue.length > 0;
+    return Boolean(this.activeTurn) || Boolean(this.liveDrag && this.liveDrag.locked) || this.queue.length > 0;
   }
 
   _startNextTurn(now) {
     if (this.activeTurn || this.liveDrag || this.queue.length === 0) return;
 
     const item = this.queue.shift();
-    const { move, recordHistory, durationMs } = item;
-    const spec = FACE_AXES[move.face];
-
-    const layerCubies = this._getLayer(move.face);
-    const layerMeshes = layerCubies
-      .map((c) => this.cubieMeshes.get(c.id))
-      .filter(Boolean);
+    const spec = FACE_AXES[item.move.face];
+    const layerCubies = this._getLayer(item.move.face);
+    const layerMeshes = [];
+    for (let i = 0; i < layerCubies.length; i++) {
+      const mesh = this.cubieMeshes.get(layerCubies[i].id);
+      if (mesh) layerMeshes.push(mesh);
+    }
 
     this.pivotGroup.rotation.set(0, 0, 0);
-    for (const mesh of layerMeshes) this.pivotGroup.add(mesh);
+    for (let i = 0; i < layerMeshes.length; i++) {
+      this.pivotGroup.add(layerMeshes[i]);
+    }
 
-    const angleMultiplier = move.amount === 1 ? 1 : move.amount === -1 ? -1 : 2;
-    const targetAngle = spec.cwAngleRad * angleMultiplier;
-
+    const mult = item.move.amount === 1 ? 1 : item.move.amount === -1 ? -1 : 2;
     this.activeTurn = {
-      move,
-      spec,
-      layerMeshes,
-      recordHistory,
+      move: item.move,
+      spec: spec,
+      layerMeshes: layerMeshes,
+      recordHistory: item.recordHistory,
       startTime: now,
-      durationMs: this.reducedMotion ? 0 : durationMs,
+      durationMs: this.reducedMotion ? 0 : item.durationMs,
       startAngle: 0,
-      targetAngle,
+      targetAngle: spec.cwAngleRad * mult,
     };
 
     if (this.reducedMotion) this._finishTurn();
@@ -742,16 +744,18 @@ export class CubeRenderer {
 
   _finishTurn() {
     if (!this.activeTurn) return;
-    const { move, layerMeshes, recordHistory } = this.activeTurn;
+    const active = this.activeTurn;
 
-    for (const mesh of layerMeshes) this.cubeGroup.add(mesh);
+    for (let i = 0; i < active.layerMeshes.length; i++) {
+      this.cubeGroup.add(active.layerMeshes[i]);
+    }
     this.pivotGroup.rotation.set(0, 0, 0);
 
     let reason = 'idle';
-    if (move) {
-      this.state = this._apply(move);
-      if (recordHistory) {
-        this.history.push(move);
+    if (active.move) {
+      this.state = this._apply(active.move);
+      if (active.recordHistory) {
+        this.history.push(active.move);
         reason = 'move';
       } else {
         reason = 'solve-step';
@@ -766,12 +770,13 @@ export class CubeRenderer {
   _emitChange(reason = 'update') {
     if (typeof this.callbacks.onStateChange === 'function') {
       this.callbacks.onStateChange({
+        mode: this.mode,
         size: this.size,
         solved: this._isSolved(),
         history: [...this.history],
         busy: this.isBusy(),
         pendingCount: this.queue.length,
-        reason,
+        reason: reason,
       });
     }
   }
@@ -786,16 +791,13 @@ export class CubeRenderer {
     if (this.activeTurn) {
       const elapsed = now - this.activeTurn.startTime;
       const t = Math.min(1, elapsed / Math.max(1, this.activeTurn.durationMs));
-      const eased = easeOutCubic(t);
       const angle =
         this.activeTurn.startAngle +
-        (this.activeTurn.targetAngle - this.activeTurn.startAngle) * eased;
+        (this.activeTurn.targetAngle - this.activeTurn.startAngle) * easeOutCubic(t);
       this.pivotGroup.rotation[this.activeTurn.spec.axis] = angle;
-
       if (t >= 1) this._finishTurn();
     }
 
-    // Smooth camera reset animation
     if (this.cameraResetAnim) {
       const t = Math.min(
         1,
@@ -825,7 +827,6 @@ export class CubeRenderer {
       this._setCameraView(nextPos, this._computeOrthogonalUp(nextPos, nextUp));
       if (t >= 1) this.cameraResetAnim = null;
     } else {
-      // Smooth inertial zoom & trackball damping
       this.currentDistance += (this.targetDistance - this.currentDistance) * 0.14;
       if (!this.orbitDrag && (Math.abs(this.velH) > 1e-4 || Math.abs(this.velV) > 1e-4)) {
         this._applyTrackballDelta(this.velH, this.velV);
@@ -854,10 +855,13 @@ export class CubeRenderer {
     dom.removeEventListener('pointerup', this._onPointerUp);
     dom.removeEventListener('pointercancel', this._onPointerUp);
 
-    this.bodyGeo?.dispose();
-    this.stickerGeo?.dispose();
-    this.bodyMat?.dispose();
-    for (const mat of Object.values(this.stickerMats || {})) mat.dispose();
+    this._clearCubeMeshes();
+    if (this.bodyGeo) this.bodyGeo.dispose();
+    if (this.stickerGeo) this.stickerGeo.dispose();
+    if (this.bodyMat) this.bodyMat.dispose();
+    if (this.stickerMats) {
+      Object.values(this.stickerMats).forEach((mat) => mat.dispose());
+    }
     this.renderer.dispose();
     dom.remove();
   }

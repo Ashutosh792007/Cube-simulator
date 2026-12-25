@@ -19,9 +19,9 @@
   --ok: #059669;
   --max-w: 1220px;
   --nav-h: 72px;
-  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: var(--font-space), 'Space Grotesk', system-ui, sans-serif;
+  --font-body: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono-next), 'JetBrains Mono', ui-monospace, monospace;
 }
 
 *,
